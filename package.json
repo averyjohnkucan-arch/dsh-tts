@@ -1,12 +1,12 @@
 {
   "name": "dsh-tts",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Local CPU text-to-speech for DeepSeek Harness with Qwen3-TTS and Audio8, delivery instructions and inline audio playback.",
   "type": "module",
   "license": "MIT",
   "engines": {
     "node": ">=22.19",
-    "dsh": "0.2.1-rc.2"
+    "dsh": ">=0.2.2-rc.1 <0.3.0-0"
   },
   "exports": {
     ".": "./index.js",
@@ -25,7 +25,8 @@
     "VALIDATION.md",
     "experiments",
     "lib/recommended-models.mjs",
-    "lib/recommended-models.json"
+    "lib/recommended-models.json",
+    "COMPATIBILITY.md"
   ],
   "scripts": {
     "test": "node --test test/*.test.js",
@@ -36,9 +37,9 @@
     "setup:qwen": "python3 scripts/setup_qwen.py"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "~4.0.5",
-    "@deepseek-ai/schemastery": "~3.18.5",
-    "@deepseek-ai/dsh-tools": "0.2.1-rc.2"
+    "@deepseek-ai/cordis": "~4.1.0",
+    "@deepseek-ai/schemastery": "~3.19.0",
+    "@deepseek-ai/dsh-tools": ">=0.2.2-rc.1 <0.3.0-0"
   },
   "dsh": {
     "bundle": {
@@ -58,5 +59,8 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/averyjohnkucan-arch/dsh-tts.git"
+  },
+  "devDependencies": {
+    "@deepseek-ai/dsh-tools": "0.2.2-rc.1"
   }
 }
