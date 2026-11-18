@@ -1,5 +1,7 @@
 # DSH Text to Speech
 
+**RC4 installation trial.** Start DeepSeek Harness with `npx @deepseek-ai/dsh@0.2.2-rc.4 web` (Node.js 24.9 or newer). In **Plugins → Add plugin**, paste the full path to this RC4 trial’s `.tgz` file and enable the plugin.
+
 Local speech generation for DeepSeek Harness. The **`text_to_speech`** tool creates a WAV in your chat workspace with an inline player and download link. Search for **TTS**, **text-to-speech**, **read aloud**, **narration** or **voiceover** when Tool Manager is enabled. Without Tool Manager, the enabled plugin exposes the tool directly.
 
 Version 0.2 adds **Qwen3-TTS 1.7B CustomVoice on CPU** alongside the original **Audio8 0.1B ONNX INT8**. Choose the model in **Settings → Text to Speech**. Both load only for a call and unload when the worker exits. They do not unload your chat model, reserve the GPU or depend on other media plugins.
@@ -8,7 +10,7 @@ Fish S2-Pro is on hold at the user's request. The separate [NPU experiment](expe
 
 ## Installation
 
-Requires DSH `0.2.1-rc.2`, Node 22.19+, Git and Python 3.11/3.12 with venv support. Linux x86_64 is the tested platform.
+Requires DSH `0.2.2-rc.4`, Node 24.9+, Git and Python 3.11/3.12 with venv support. Linux x86_64 is the tested platform.
 
 ```sh
 git clone https://github.com/averyjohnkucan-arch/dsh-tts.git
