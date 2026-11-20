@@ -37,7 +37,7 @@ Start/restart DSH at a suitable time to load an installed or updated bundle, the
 
 ## Settings and migration
 
-Open **Settings → Text to Speech**:
+Open **Settings → Text to Speech**. Select a model, then download it or choose a complete existing model folder. Both setup buttons install a private CPU runtime and validate the selected files before saving.
 
 - **Speech model** dropdown: Qwen3-TTS 1.7B CustomVoice or Audio8 0.1B.
 - **Model folder**: browse host directories or enter a complete local model path. Each model keeps its own folder and runtime paths.

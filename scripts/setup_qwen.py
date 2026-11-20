@@ -17,10 +17,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--data-dir', type=Path, default=Path(os.environ.get('DSH_HOME', Path.home()/'.dsh'))/'dsh-tts')
     parser.add_argument('--python', default=shutil.which('python3.12') or shutil.which('python3.11') or sys.executable)
+    parser.add_argument('--existing-model', type=Path, help='Use a complete local checkpoint instead of downloading it.')
     parser.add_argument('--select', action='store_true', help='Make Qwen the default after installation.')
     args = parser.parse_args()
     root = args.data_dir.expanduser().resolve()
     root.mkdir(parents=True, exist_ok=True)
+    if args.existing_model and not all((args.existing_model / name).is_file() for name in ('config.json','model.safetensors','tokenizer_config.json','vocab.json','merges.txt','speech_tokenizer/config.json','speech_tokenizer/model.safetensors')):
+        raise RuntimeError('Select a complete local Qwen3-TTS CustomVoice folder.')
     env = {**os.environ, 'CUDA_VISIBLE_DEVICES':'', 'HIP_VISIBLE_DEVICES':'', 'ROCR_VISIBLE_DEVICES':'', 'HF_HUB_DISABLE_XET':'1'}
     source = root/'Qwen3-TTS'
     if not source.exists():
@@ -31,14 +34,15 @@ def main():
             raise RuntimeError('Preserve your modified Qwen source and select another data directory.')
         subprocess.run(['git','-C',str(source),'fetch','origin',COMMIT], check=True)
         subprocess.run(['git','-C',str(source),'checkout','--detach',COMMIT], check=True)
-    python = root/'qwen-venv/bin/python'
+    python = root/'qwen-venv'/('Scripts/python.exe' if os.name=='nt' else 'bin/python')
     if not python.exists():
         subprocess.run([args.python,'-m','venv',str(root/'qwen-venv')], check=True, env=env)
     subprocess.run([str(python),'-m','pip','install','torch==2.8.0','torchaudio==2.8.0','--index-url','https://download.pytorch.org/whl/cpu'], check=True, env=env)
     subprocess.run([str(python),'-m','pip','install','-e',str(source)], check=True, env=env)
-    model = root/'models/qwen3'
-    subprocess.run([str(python),'-c',
-        'from huggingface_hub import snapshot_download; snapshot_download('+repr(MODEL)+', revision='+repr(REVISION)+', local_dir='+repr(str(model))+', ignore_patterns=[".gitattributes"], max_workers=2)'], check=True, env=env)
+    model = args.existing_model.resolve() if args.existing_model else root/'models/qwen3'
+    if not args.existing_model:
+        subprocess.run([str(python),'-c',
+            'from huggingface_hub import snapshot_download; snapshot_download('+repr(MODEL)+', revision='+repr(REVISION)+', local_dir='+repr(str(model))+', ignore_patterns=[".gitattributes"], max_workers=2)'], check=True, env=env)
     settings = root/'runtime.json'
     old = json.loads(settings.read_text()) if settings.exists() else {}
     if 'profiles' not in old:
@@ -48,7 +52,7 @@ def main():
             'runtimeDir':old.get('runtimeDir',str(root/'Audio8_TTS/onnx_runtime_0_1b_int8')),
             'modelDir':old.get('modelDir',str(root/'model')),
             'voicesDir':old.get('voicesDir',str(root/'voices'))}}}
-    old['profiles'].setdefault('qwen3',{'python':str(python),'runtimeDir':str(source),'modelDir':str(model),'speaker':'Ryan','language':'English','temperature':0.9,'topP':1.0,'topK':50})
+    old['profiles']['qwen3'] = {'python':str(python),'runtimeDir':str(source),'modelDir':str(model),'speaker':'Ryan','language':'English','temperature':0.9,'topP':1.0,'topK':50}
     if args.select:
         old['model'] = 'qwen3'
     temporary = settings.with_suffix('.setup.tmp')
