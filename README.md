@@ -37,6 +37,16 @@ Start/restart DSH at a suitable time to load an installed or updated bundle, the
 
 ## Settings and migration
 
+### Restore Qwen3 CustomVoice on a fresh machine
+
+From the installed plugin directory, run:
+
+```sh
+node scripts/restore-instance.mjs --models-root "/path/to/Models"
+```
+
+This downloads or verifies the pinned model and speech tokenizer under `Models/dsh-tts/qwen3`, installs the private CPU runtime, and selects Qwen3 in the target `DSH_HOME`. The command also accepts weights at that location from the shared DSH model downloader. A second run verifies the files and reuses a ready runtime. Existing voice and sampling preferences carry over.
+
 Open **Settings → Text to Speech**. Select a model, then download it or choose a complete existing model folder. Both setup buttons install a private CPU runtime and validate the selected files before saving.
 
 - **Speech model** dropdown: Qwen3-TTS 1.7B CustomVoice or Audio8 0.1B.
